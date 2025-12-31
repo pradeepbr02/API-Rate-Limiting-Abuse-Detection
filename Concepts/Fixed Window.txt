@@ -1,0 +1,11 @@
+Redis INCR is atomic, meaning concurrent requests never corrupt count.
+EXPIRE ensures automatic reset without cron jobs.
+Fixed window is simple and efficient but may allow bursts at window edges.
+
+	Explaination for above statemnets
+
+Redis INCR is atomic, which means that even if many requests hit Redis at the same time, the counter value is never corrupted. Atomicity means the operation is indivisible—each INCR command is executed completely before the next one begins. Redis processes commands sequentially in a single-threaded event loop, so two requests can never read and update the same value simultaneously. This guarantees that increments are accurate and no updates are lost, making INCR ideal for counters and rate limiting.
+
+The EXPIRE command ensures automatic reset of counters without the need for cron jobs or background cleanup processes. When a TTL is set on a key, Redis automatically deletes the key once the time expires. This means counters reset themselves naturally when the time window ends. Without EXPIRE, developers would need scheduled jobs or manual logic to clear counters, which increases complexity and risk of bugs. Using EXPIRE keeps the system simple, efficient, and self-maintaining.
+
+Fixed window rate limiting is simple and efficient but may allow bursts at window boundaries. In a fixed window approach, requests are counted within a defined time window (for example, 100 requests per minute). When the window resets, the counter starts fresh. However, this can allow a burst of requests at the edge of two windows—for example, a user could send the maximum number of requests at the very end of one window and again at the start of the next, effectively doubling the allowed requests in a short time span. While this behavior is acceptable for many use cases due to its simplicity and performance, it is not ideal for strict traffic control scenarios.
